@@ -2,7 +2,7 @@
 
 A rigid-body physics engine built from scratch in C++, with OpenGL rendering and a Dear ImGui lab.
 
-[Portfolio](Murad_Dashdamirov_Portfolio.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Videos on Instagram](https://www.instagram.com/conciliatory.murad/) · [On my website](https://dashdamirovmurad.com/projects.html#physics_engine)
+[Portfolio write-up](https://dashdamirovmurad.com/projects.html#physics_engine) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Videos on Instagram](https://www.instagram.com/conciliatory.murad/)
 
 | Path prediction | Contact normals |
 |---|---|
