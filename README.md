@@ -1,13 +1,14 @@
-Demonstration & progress videos are available on my Instagram: https://www.instagram.com/conciliatory.murad/
+# Physics
 
-Final portfolio page: https://github.com/Murad-D-11/Physics/blob/main/Murad_Dashdamirov_Portfolio.md
+A rigid-body physics engine built from scratch in C++, with OpenGL rendering and a Dear ImGui lab.
 
-PHYSICS
-A rigid-body physics engine built from scratch in C++
-=======================================================
+[Portfolio](Murad_Dashdamirov_Portfolio.md) · [Architecture](docs/ARCHITECTURE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Validation](docs/VALIDATION.md) · [Videos on Instagram](https://www.instagram.com/conciliatory.murad/) · [On my website](https://dashdamirovmurad.com/projects.html#physics_engine)
 
-OVERVIEW
---------
+| Path prediction | Contact normals |
+|---|---|
+| ![Simulated and predicted paths](docs/img/path_prediction.gif) | ![Contact normals](docs/img/contact_normals.gif) |
+
+## Overview
 Physics is a self-directed, from-scratch rigid-body physics engine written in
 C++, rendered with OpenGL and built on GLM and GLFW, with a Dear ImGui
 interface. It's compiled with CMake (MinGW / UCRT64 on Windows). The project has
@@ -35,8 +36,7 @@ physics; it all sits in layers around it.
 For a map of how the pieces fit together, see docs/ARCHITECTURE.md. For
 measured performance and validation numbers, see docs/BENCHMARKS.md.
 
-CURRENT STATE
--------------
+## Current State
 The engine currently supports:
 
   - Fixed-timestep simulation using semi-implicit (symplectic) Euler
@@ -63,8 +63,7 @@ The engine currently supports:
   - Per-step research telemetry (energy, momentum, contacts, constraint error,
     sleep transitions) with zero cost when disabled
 
-BUILDING
---------
+## Building
 Prerequisites:
 
   - A C++17 compiler (developed with MinGW / g++ via the UCRT64 toolchain on
@@ -76,8 +75,10 @@ Prerequisites:
 
 Configure and build the main application:
 
+  ```bash
   cmake -S . -B build
   cmake --build build --target Physics
+  ```
 
 The build produces build/Physics.exe. glfw3.dll is copied beside it as a
 post-build step, so the app can be launched directly.
@@ -92,15 +93,18 @@ There are five build targets:
 
 Build a specific target with, for example:
 
+  ```bash
   cmake --build build --target SceneTests
+  ```
 
 Building with no --target builds all five.
 
-RUNNING
--------
+## Running
 Launch the interactive app:
 
+  ```bash
   build/Physics.exe
+  ```
 
 It opens paused in the interactive Sandbox scene. Press Space to start the
 simulation. The window shows the live 3D view with two ImGui panels overlaid:
@@ -132,8 +136,7 @@ Two panels are drawn over the 3D view:
 
 A large scene-title banner fades in briefly whenever a new scene loads.
 
-VISUALIZING DATA / GRAPHS
--------------------------
+## Visualizing Data / Graphs
 The app itself does not draw charts or line graphs; its rendering is the 3D
 view plus the ImGui numeric telemetry panel. To make and view graphs, export a
 run to CSV and plot it in an external tool (pandas + matplotlib, a spreadsheet,
@@ -146,16 +149,17 @@ etc.). Two CSV paths exist:
 
 Example (plot a body's height and every body's speed over time):
 
-  import pandas as pd, matplotlib.pyplot as plt
-  df = pd.read_csv("build/recording.csv")
-  b0 = df[df.object_id == 0]
-  plt.plot(b0.time, b0.pos_y); plt.xlabel("time (s)"); plt.ylabel("height (m)"); plt.show()
-  df["speed"] = (df.vel_x**2 + df.vel_y**2 + df.vel_z**2) ** 0.5
-  for oid, g in df.groupby("object_id"): plt.plot(g.time, g.speed, label=f"body {oid}")
-  plt.legend(); plt.show()
+```python
+import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv("build/recording.csv")
+b0 = df[df.object_id == 0]
+plt.plot(b0.time, b0.pos_y); plt.xlabel("time (s)"); plt.ylabel("height (m)"); plt.show()
+df["speed"] = (df.vel_x**2 + df.vel_y**2 + df.vel_z**2) ** 0.5
+for oid, g in df.groupby("object_id"): plt.plot(g.time, g.speed, label=f"body {oid}")
+plt.legend(); plt.show()
+```
 
-CONTROLS
---------
+## Controls
 Most actions are available both in the ImGui panels and via keyboard.
 
 Camera (mouse):
@@ -226,8 +230,7 @@ Data & prediction (keyboard):
                            (solid green = physics ground truth,
                             dotted purple = model prediction)
 
-SCENE LIBRARY
--------------
+## Scene Library
 Scenes are modular and deterministic: each one builds from fixed constants in
 load(), so restarting reproduces it exactly. Every scene carries a name, a
 short description, and the physical principle it demonstrates, plus adjustable
@@ -276,8 +279,7 @@ the solver has no bending-stiffness constraint, so an articulated beam always
 collapses instead of bending elegantly. All physics scenes live in
 src/app/Scenes.h; none are hardcoded in main().
 
-RECORDING & EXPORT
-------------------
+## Recording & Export
 Recording is on by default and captures a read-only snapshot of every body
 after each physics step (it never touches the solver). Press R to toggle it and
 E to write the current recording to recording.csv in the working directory. The
@@ -295,8 +297,7 @@ recording.csv columns (one row per step per body):
 
 (shape: 0 = box, 1 = sphere.)
 
-MACHINE-LEARNING TOOLS
-----------------------
+## Machine-Learning Tools
 The engine exposes a renderer-independent layer under src/ml/ so simulation
 data can drive learning experiments without any OpenGL dependency.
 
@@ -329,8 +330,10 @@ data can drive learning experiments without any OpenGL dependency.
 
 Generate a dataset:
 
+  ```bash
   cmake --build build --target DatasetGenerator
   build/DatasetGenerator.exe dataset.csv --episodes 20 --frames 120 --seed 42
+  ```
 
 Options:
 
@@ -346,24 +349,24 @@ CSV columns: episode, frame, object_id, shape, material, mass, position (x,y,z),
 velocity (x,y,z), angular velocity (x,y,z), orientation quaternion (w,x,y,z),
 sleeping, and the future position label (x,y,z).
 
-PROJECT LAYOUT
---------------
-  src/physics/    the solver and its supporting types (no rendering)
-                    PhysicsSolver, RigidBody, OBB, Collision, Constraint,
-                    Material, Telemetry
-  src/renderer/   OpenGL rendering (Render, Camera, Cube, Sphere, Ground, glad)
-  src/app/        the application layer: entry point, scene system, harnesses
-                    main.cpp, Scene / SceneManager / Scenes, SimulationRecorder,
-                    physics_tests.cpp, scene_tests.cpp, validation_suite.cpp,
-                    ValidationLab.h, dataset_main.cpp
-  src/ml/         renderer-independent ML layer
-                    Environment, PathPredictor, DatasetGenerator, TelemetryExport
-  vendor/imgui/   vendored Dear ImGui (GUI; linked only by the app)
-  include/, lib/  vendored GLM, GLFW, and glad headers/libraries
-  docs/           architecture and benchmark documentation
+## Project Layout
+```text
+src/physics/    the solver and its supporting types (no rendering)
+                  PhysicsSolver, RigidBody, OBB, Collision, Constraint,
+                  Material, Telemetry
+src/renderer/   OpenGL rendering (Render, Camera, Cube, Sphere, Ground, glad)
+src/app/        the application layer: entry point, scene system, harnesses
+                  main.cpp, Scene / SceneManager / Scenes, SimulationRecorder,
+                  physics_tests.cpp, scene_tests.cpp, validation_suite.cpp,
+                  ValidationLab.h, dataset_main.cpp
+src/ml/         renderer-independent ML layer
+                  Environment, PathPredictor, DatasetGenerator, TelemetryExport
+vendor/imgui/   vendored Dear ImGui (GUI; linked only by the app)
+include/, lib/  vendored GLM, GLFW, and glad headers/libraries
+docs/           architecture and benchmark documentation
+```
 
-TESTING & VALIDATION
---------------------
+## Testing & Validation
 The engine's correctness is checked by three headless, deterministic harnesses
 (no OpenGL required), each a separate build target.
 
@@ -407,8 +410,10 @@ The engine's correctness is checked by three headless, deterministic harnesses
     the Atwood validation) are documented rather than hidden.
 
     Build and run:
+      ```bash
       cmake --build build --target PhysicsTests
       build/PhysicsTests.exe
+      ```
 
   SceneTests (src/app/scene_tests.cpp)
     Loads every registered scene through the real SceneManager + solver and
@@ -421,8 +426,10 @@ The engine's correctness is checked by three headless, deterministic harnesses
     Reproduces scene crashes deterministically.
 
     Build and run:
+      ```bash
       cmake --build build --target SceneTests
       build/SceneTests.exe
+      ```
 
   ValidationSuite (src/app/validation_suite.cpp + src/app/ValidationLab.h)
     A physics validation laboratory that runs analytic experiments through
@@ -431,13 +438,14 @@ The engine's correctness is checked by three headless, deterministic harnesses
     the scientific regression benchmark for the engine.
 
     Build and run:
+      ```bash
       cmake --build build --target ValidationSuite
       build/ValidationSuite.exe
+      ```
 
 See docs/BENCHMARKS.md for the latest measured results.
 
-SUGGESTING A TEST CASE
------------------------
+## Suggesting a Test Case
 If you have a scenario you think the validation suite should cover (an edge
 case, a known-tricky configuration, a regression you've hit, or just a physical
 situation you'd like verified) open an issue on this repository describing the
